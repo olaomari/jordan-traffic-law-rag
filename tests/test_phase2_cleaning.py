@@ -1,0 +1,58 @@
+"""Phase 2 checks: cleaning rules and article chunks (see docs/SPEC.md)."""
+
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+from chunk_law import PDF_PATH, chunk_pages, read_cleaned_pages  # noqa: E402
+from clean_text import clean_text, join_line_breaks, normalize_arabic  # noqa: E402
+
+
+def test_negation_fix_turns_al_into_la():
+    assert clean_text("ال يجوز") == "لا يجوز"
+    assert clean_text("فال يجوز") == "فلا يجوز"
+
+
+def test_normal_words_starting_with_al_are_unchanged():
+    assert clean_text("الكتاب يجوز") == "الكتاب يجوز"
+
+
+def test_line_break_split_word_is_joined_when_law_contains_it():
+    assert join_line_breaks("الترخي\nص", reference="نص عن الترخيص") == "الترخيص"
+
+
+def test_line_break_is_kept_when_joined_word_is_not_in_law():
+    assert join_line_breaks("الترخي\nص", reference="نص آخر") == "الترخي\nص"
+
+
+def test_double_alef_at_word_start_becomes_la():
+    assert clean_text("االصالح") == "الاصلاح"
+    assert clean_text("االستعمال") == "الاستعمال"
+
+
+def test_normalize_arabic_letters_marks_and_tatweel():
+    assert normalize_arabic("أإآى") == "اااي"
+    assert normalize_arabic("مُـحَمَّد") == "محمد"
+
+
+def test_chunks_preserve_original_text_and_add_normalized_text():
+    chunks = chunk_pages(["المادة 1\nأ . مُـحَمَّد"])
+    assert chunks[0]["text"] == "أ . مُـحَمَّد"
+    assert chunks[0]["text_normalized"] == "ا . محمد"
+
+
+def test_article_number_gets_space_after_word():
+    assert clean_text("المادة1") == "المادة 1"
+
+
+def test_cleaned_law_has_la_and_no_al_before_negation():
+    cleaned = "\n".join(read_cleaned_pages(PDF_PATH))
+    assert "لا يجوز" in cleaned
+    assert "ال يجوز" not in cleaned
+
+
+def test_chunks_cover_all_54_articles():
+    chunks = chunk_pages(read_cleaned_pages(PDF_PATH))
+    assert sorted({c["article_number"] for c in chunks}) == list(range(1, 55))

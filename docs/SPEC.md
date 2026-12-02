@@ -21,6 +21,11 @@ Answer Arabic questions about the Jordanian Traffic Law with grounded answers an
 ### Phase 2 - Cleaning and chunking
 
 - Clean the Arabic text and fix the known issues.
+- The PDF text layer replaces "لا" with "ال". Examples: "ال يجوز" -> "لا يجوز", "االمن" -> "الأمن", "ثالثين" -> "ثلاثين". Fix it with targeted rules and a list of known words, not a blind replace, so normal words starting with "ال" stay unchanged.
+- Join words split across line breaks (e.g., "الترخي" + "ص" -> "الترخيص").
+- Add a space between "المادة" and its number (e.g., "المادة1" -> "المادة 1").
+- Save before/after examples of every fix in docs/phase2_report.md.
+- Add a test proving "لا يجوز" appears and "ال يجوز" does not appear after cleaning.
 - Split by article (مادة) and paragraph, with metadata: `article_number`, `paragraph`, `source`, `page`.
 - **Done when:** `data/processed/chunks.json` exists and all 54 articles are present.
 
