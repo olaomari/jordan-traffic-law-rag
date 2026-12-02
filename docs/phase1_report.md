@@ -8,7 +8,7 @@ Produced by `src/extract_pdf.py`.
 
 ### PyMuPDF
 
-1. **"ال" instead of "لا"** (article 2, paragraph ب):
+1. **"ال" instead of "لا"** (article 3, paragraph ب):
    `ب. ال يجوز استعمال اي مركبة في المملكة ...`
    The correct text is "لا يجوز".
 2. **Word split across lines**:
