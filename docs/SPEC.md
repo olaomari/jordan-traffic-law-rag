@@ -33,6 +33,7 @@ Answer Arabic questions about the Jordanian Traffic Law with grounded answers an
 
 - Embedding model: BGE-M3.
 - Vector DB: FAISS or Chroma.
+- Apply the same Arabic normalization to chunks and user queries (أ/إ/آ -> ا, ى -> ي, remove tatweel and diacritics). Keep the original text for display and citations.
 - **Done when:** a similarity search returns the right article for 5 sample questions.
 
 ### Phase 4 - Basic RAG

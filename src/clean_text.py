@@ -110,8 +110,9 @@ def join_line_breaks(text: str, reference: str | None = None) -> str:
 
 
 def fix_double_alef(text: str) -> str:
-    # "اال" at the start of a word is the "لا" -> "ال" bug: "االصالح" -> "الاصلاح".
-    return re.sub(rf"(?<![{ARABIC}])(و?)اال(?=[{ARABIC}])", r"\1الا", text)
+    # Replace the PDF text-layer form anywhere, including inside words:
+    # "االصالح" -> "الاصلاح", "باالضافة" -> "بالاضافة".
+    return text.replace("اال", "الا")
 
 
 def fix_negations(text: str) -> str:

@@ -1,10 +1,12 @@
-# Phase 2 review (round 3)
+# Phase 2 review (round 4)
 
 Verdict: ready to approve
 
 ## Done-when criteria (SPEC Phase 2)
 
 - OK: `data/processed/chunks.json` has 127 chunks and all 54 articles; original text remains and each chunk has `text_normalized`.
+- OK: The exact "اال" count is 240 before cleaning and 0 after cleaning; the rule replaces it anywhere in a word.
+- OK: The Phase 2 test covers `باالضافة` -> `بالاضافة` and `للحاالت` -> `للحالات`, and asserts no "اال" remains in the cleaned law.
 - OK: The start-of-word "اال" and "واال" counts fall from 180 and 36 to 0; split words are joined only when the complete form occurs elsewhere in the cleaned reference (240 occurrences).
 - OK: The Arabic normalizer maps the requested letters and removes diacritics/tatweel; focused tests check it and preserve the original chunk text.
 - OK: `docs/phase2_report.md` gives the measured counts and five joined-word examples.

@@ -27,9 +27,11 @@ def test_line_break_is_kept_when_joined_word_is_not_in_law():
     assert join_line_breaks("الترخي\nص", reference="نص آخر") == "الترخي\nص"
 
 
-def test_double_alef_at_word_start_becomes_la():
+def test_double_alef_anywhere_in_a_word_is_fixed():
     assert clean_text("االصالح") == "الاصلاح"
     assert clean_text("االستعمال") == "الاستعمال"
+    assert clean_text("باالضافة") == "بالاضافة"
+    assert clean_text("للحاالت") == "للحالات"
 
 
 def test_normalize_arabic_letters_marks_and_tatweel():
@@ -51,6 +53,7 @@ def test_cleaned_law_has_la_and_no_al_before_negation():
     cleaned = "\n".join(read_cleaned_pages(PDF_PATH))
     assert "لا يجوز" in cleaned
     assert "ال يجوز" not in cleaned
+    assert "اال" not in cleaned
 
 
 def test_chunks_cover_all_54_articles():

@@ -20,6 +20,7 @@ Plain-language summary: Phase 1 gave us raw text from the PDF. Phase 2 fixes the
 | Negation fixes "ال/لا" before negated verbs | 53 matches | 0 |
 | Article headings "المادة N" | 54 | 54 (no change in count; spacing fixed) |
 | Articles in chunks.json | - | 54 of 54 (1 to 54, no gaps) |
+| Exact "اال" substring anywhere in the law | 240 | 0 |
 | Words starting with "اال" | 180 | 0 |
 | Words starting with "واال" | 36 | 0 |
 | Split-word candidates on line breaks | 907 | 240 joined occurrences, 185 distinct forms |
@@ -58,10 +59,10 @@ Examples come from the PyMuPDF text in [traffic_law_2008_pymupdf.txt](../data/pr
    - Before: `المادة1` -> After: `المادة 1`
    - Before: `المادة` on one line and `47` on the next -> After: `المادة 47` (article 47)
 
-5. **Double alef at the start of a word** (`fix_double_alef`)
-   - Rule: "اال" at the start of a word -> "الا". Example: `االستعمال` -> `الاستعمال`.
+5. **Double alef anywhere in a word** (`fix_double_alef`)
+   - Rule: replace every `اال` substring with `الا`. Examples: `االستعمال` -> `الاستعمال`, `باالضافة` -> `بالاضافة`, `للحاالت` -> `للحالات`.
+   - The exact `"اال"` count in the raw law text was 240; after cleaning it is 0.
    - The raw text had 180 words starting with "اال" and 36 starting with "واال"; after cleaning, both counts are 0.
-   - This start-of-word rule does not alter forms in the middle of a word (for example `باالضافة`).
 
 6. **Arabic normalization** (`normalize_arabic`)
    - Maps أ / إ / آ to ا and ى to ي, and removes tatweel and Arabic diacritics.
@@ -88,7 +89,6 @@ Examples come from the PyMuPDF text in [traffic_law_2008_pymupdf.txt](../data/pr
 ## Limits (known and not fixed)
 
 - **Normalization is a retrieval form, not a spelling repair.** The original `text` remains intact; Phase 3 should apply `normalize_arabic()` to user queries too. No entries were added to the known-word list for hamza.
-- **Mid-word "اال" forms remain**, for example `باالضافة`, `للحاالت`, `باالحكام`. The requested rule only applies at word start.
 - **Split words without a matching whole word in the cleaned text stay split.** This is intentional; 667 of the 907 candidates were not joined.
 - **Paragraph letters come from the PDF text layer as they are.** Phase 1 already noted that some letters are in the wrong place. Chunks use the letter as written.
 - Page footers and number-only lines (for example `1`, `2`) stay in the chunk text.
