@@ -33,7 +33,11 @@ def test_readme_exists_and_is_not_empty():
 def test_output_saved_as_text_with_arabic_content(method):
     text = read_output(method)
     assert len(text) > 1000
-    assert "مادة" in text, "word 'مادة' not found; Arabic text may be in reversed character order"
+    if method == "pdfplumber":
+        # Documented defect: pdfplumber stores Arabic in visual order, so "مادة" appears as "ةدام".
+        assert "ةدام" in text and "مادة" not in text, "pdfplumber reversal not detected"
+    else:
+        assert "مادة" in text
 
 
 def test_known_la_to_al_bug_is_detected():

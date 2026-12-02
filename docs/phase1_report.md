@@ -53,7 +53,7 @@ Produced by `src/extract_pdf.py`.
 
 ## 4. Visual check
 
-Page 3 of the PDF was checked visually and shows "لا يجوز". The error is therefore in the PDF text layer that both extractors read, not in the document image.
+Page 3 of the PDF was checked visually and shows "لا يجوز". The error is therefore in the PDF text layer that both extractors read, not in the document image. The rendered page is saved as [phase1_page3.png](evidence/phase1_page3.png).
 
 ## 5. Recommendation
 

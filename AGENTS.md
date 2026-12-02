@@ -9,7 +9,9 @@
 
 - Windows + PowerShell. Never use Linux syntax (`&&`, `source`, `mkdir -p`).
 - Python via `py`. Virtual env in `.venv`, activate with `.\.venv\Scripts\Activate.ps1`.
-- Every new library must be added to `requirements.txt`.
+- Every library the code imports directly must be added to `requirements.txt`. Indirect dependencies do not need to be listed, but pip check must pass.
+- Tests in tests/ and pytest are part of the project.
+- `.gitignore` must ignore `.venv/`, `.pytest_cache/` and `__pycache__/`.
 
 ## Working rules
 
@@ -18,7 +20,8 @@
 - Do not invent facts or numbers. If something is unclear, stop and ask me.
 - After finishing, update `docs/PROGRESS.md`.
 - Explain what you did in simple language, as if I will explain it in a job interview.
-- Keep reports short (max 15 lines).
+- Keep chat replies short (max 15 lines). Report files in docs/ may be longer.
+- Visual checks must be saved as evidence in `docs/evidence/`.
 
 ## Data rules
 
