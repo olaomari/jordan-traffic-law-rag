@@ -8,7 +8,7 @@ Plain-language summary: Phase 1 gave us raw text from the PDF. Phase 2 fixes the
 - [src/chunk_law.py](../src/chunk_law.py): reads the PDF page by page, cleans each page, and writes the chunks.
 - [tests/test_phase2_cleaning.py](../tests/test_phase2_cleaning.py): 8 tests (see Tests below).
 - `data/processed/traffic_law_2008_clean.txt`: the cleaned full text.
-- `data/processed/chunks.json`: 127 chunks, covering articles 1 to 54.
+- `data/processed/chunks.json`: 180 chunks, covering articles 1 to 54.
 - [docs/evidence/phase2_page1.png](evidence/phase2_page1.png): page 1 of the PDF, used to check the fixes.
 
 ## Results
@@ -53,7 +53,11 @@ Examples come from the PyMuPDF text in [traffic_law_2008_pymupdf.txt](../data/pr
    - `االدارة` -> `الإدارة`: before `االدارة المختصة`, after `الإدارة المختصة`
    - `االحكام` -> `الأحكام`: before `تحدد االحكام والشروط`, after `تحدد الأحكام والشروط`
    - `الحاالت` -> `الحالات`: before `الحاالت التالية`, after `الحالات التالية`
-   - `اال` -> `إلا`: before `ال يمكن استعمالها اال في`, after `ال يمكن استعمالها إلا في`
+   - Whole known phrases are corrected instead of changing every standalone `اال` token:
+     - `اال في` -> `إلا في`
+     - `اال من قبل` -> `إلا من قبل`
+     - `افراد اال\nمن العام` -> `افراد الأمن العام`
+   - The generic `اال` -> `إلا` word correction was removed because it corrupted the split phrase `الأمن العام`.
 
 4. **Space between "المادة" and its number** (`fix_article_spacing`)
    - Before: `المادة1` -> After: `المادة 1`
@@ -64,7 +68,15 @@ Examples come from the PyMuPDF text in [traffic_law_2008_pymupdf.txt](../data/pr
    - The exact `"اال"` count in the raw law text was 240; after cleaning it is 0.
    - The raw text had 180 words starting with "اال" and 36 starting with "واال"; after cleaning, both counts are 0.
 
-6. **Arabic normalization** (`normalize_arabic`)
+6. **Other manual-review corrections**
+   - `اآللة` -> `الآلة`, and other `اآل` forms -> `الآل...`: 10 malformed forms -> 0.
+   - `وال تزيد` -> `ولا تزيد`: 13 raw occurrences -> 0 incorrect occurrences after cleaning (14 correct `ولا تزيد` phrases in the cleaned text).
+   - The scrambled article 31 penalty text was restored to `لا تقل عن (50) خمسين دينارا ولا تزيد على (100) مائة دينار`: 1 malformed phrase / 2 attached numbers -> 0.
+   - Article 32's reversed text was restored to `إلا إذا دفع المخالف قيمة الحد الأدنى من المخالفة فورا`; the original page confirms it continues item 1 before item 2.
+   - `الجر ا او لرفع` -> `الجر او الرفع`: 1 occurrence -> 0.
+   - Across all chunks, Arabic-digit and digit-Arabic adjacency errors: 2 -> 0.
+
+7. **Arabic normalization** (`normalize_arabic`)
    - Maps أ / إ / آ to ا and ى to ي, and removes tatweel and Arabic diacritics.
    - The original chunk text is preserved in `text`; `text_normalized` stores the normalized version.
    - The same helper is available for user queries in Phase 3. User-query handling is not part of Phase 2.
@@ -79,12 +91,13 @@ Examples come from the PyMuPDF text in [traffic_law_2008_pymupdf.txt](../data/pr
 
 ## Tests
 
-- 10 tests in [tests/test_phase2_cleaning.py](../tests/test_phase2_cleaning.py). They cover: "ال"->"لا" fix (including "فال"); normal words starting with "ال" unchanged; line-break join only when the joined word appears in the reference; double alef at word start; Arabic normalization; preservation of original chunk text; "المادة1" spacing; "لا يجوز" present and "ال يجوز" absent in the cleaned law; all 54 articles in chunks.
-- `pytest`: 18 passed (8 from Phase 1, 10 from Phase 2). `pip check`: no broken requirements.
+- 15 tests in [tests/test_phase2_cleaning.py](../tests/test_phase2_cleaning.py). They cover: known negation phrases (including "وال تزيد"); the split "الأمن العام" phrase; malformed alif-madda forms; the known "الجر او الرفع" phrase; article 31 penalty number order and spacing; the Article 32 exception clause; normal words starting with "ال" unchanged; line-break joining; Arabic normalization; preservation of original chunk text; article spacing; "لا يجوز" present and "ال يجوز" absent; all 54 articles in chunks.
+- `pytest`: 26 passed (8 from Phase 1, 15 from Phase 2 and 3 from Phase 3). `pip check`: no broken requirements.
 
 ## Visual check
 
 - [phase2_page1.png](evidence/phase2_page1.png) shows the printed page 1. It confirms "المادة 1", "ما لا يزيد على تسعة" and "ما لم تدل القرينة" as printed. At 110 dpi I could not confirm the hamza in "الأمن" from the image.
+- [phase2_article32_source.png](evidence/phase2_article32_source.png) confirms the Article 32 wording and that the exception clause continues item 1 before item 2.
 
 ## Limits (known and not fixed)
 

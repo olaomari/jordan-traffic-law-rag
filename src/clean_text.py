@@ -12,6 +12,21 @@ ARABIC_MARKS = re.compile(r"[\u064B-\u065F\u0670\u0640]")
 
 # The PDF text layer writes "ال" where the law says "لا" before these words.
 NEGATIONS = ["يجوز", "تقل", "تزيد", "يزيد", "يسمح", "يمكن", "يكون", "يحمل", "تخوله", "يعرف"]
+NEGATION_PREFIXES = (("ال", "لا"), ("وال", "ولا"), ("فال", "فلا"))
+
+KNOWN_PHRASES = (
+    (r"الا\s+من\s+العام", "الأمن العام"),
+    (r"الا\s+في", "إلا في"),
+    (r"الا\s+من\s+اماكن", "إلا من أماكن"),
+    (r"الا\s+من\s+قبل", "إلا من قبل"),
+    (r"الا\s*\.?\s*بعد", "إلا بعد"),
+    (r"الا\s*\.?\s*ماكن", "الأماكن"),
+    (r"الا\s*\.?\s*نشائية", "الإنشائية"),
+    (r"الا\s*\.?\s*حكام", "الأحكام"),
+    (r"الا\s*\.?\s*جراءا\s*ت", "الإجراءات"),
+    (r"الا\s*\.?\s*مانة", "الأمانة"),
+    (r"الجر\s+ا\s+او\s+لرفع", "الجر او الرفع"),
+)
 
 # A line break inside a word: the text before it, and the first word after it.
 LINE_BREAK = re.compile(rf"(?<![{ARABIC}])([{ARABIC}]+)[^\S\n]*\n[^\S\n]*(?=([{ARABIC}]+))")
@@ -21,8 +36,6 @@ KNOWN_WORDS = {
     "ثالثين": "ثلاثين",
     "االمن": "الأمن",
     "واالمن": "والأمن",
-    "اال": "إلا",
-    "واال": "وإلا",
     "االماكن": "الأماكن",
     "واالماكن": "والأماكن",
     "االجمالي": "الإجمالي",
@@ -115,10 +128,51 @@ def fix_double_alef(text: str) -> str:
     return text.replace("اال", "الا")
 
 
+def fix_alif_madda_forms(text: str) -> str:
+    return text.replace("اآل", "الآ")
+
+
 def fix_negations(text: str) -> str:
-    alternatives = "|".join(sorted(NEGATIONS, key=len, reverse=True))
-    pattern = rf"(?<![{ARABIC}])([وف]?)ال(?=[^\S\n]+(?:{alternatives})(?![{ARABIC}]))"
-    return re.sub(pattern, r"\1لا", text)
+    for wrong_prefix, correct_prefix in NEGATION_PREFIXES:
+        for verb in NEGATIONS:
+            pattern = rf"(?<![{ARABIC}]){wrong_prefix}\s+{verb}(?![{ARABIC}])"
+            text = re.sub(pattern, f"{correct_prefix} {verb}", text)
+    return text
+
+
+def fix_known_phrases(text: str) -> str:
+    for wrong, right in KNOWN_PHRASES:
+        pattern = rf"(?<![{ARABIC}]){wrong}(?![{ARABIC}])"
+        text = re.sub(pattern, right, text)
+    return text
+
+
+def fix_number_phrases(text: str) -> str:
+    # Restore penalty clauses whose words and figures were reversed by PDF reading order.
+    article_32_pattern = (
+        r"\.\s*فورا\s+المخالفة\s+من\s+الأدنى\s+الحد\s+قيمة\s+المخالف\s+"
+        r"دفع\s+اذا\s+الا\s+2\."
+    )
+    text = re.sub(
+        article_32_pattern,
+        "إلا إذا دفع المخالف قيمة الحد الأدنى من المخالفة فورا. 2.",
+        text,
+    )
+    pattern = (
+        r"وال\s*\(\s*على\s*تزيد\s*100\s*:\s*التالية\s*المخالفات\s*"
+        r"من\s*ايا\s*ارتكب\s*من\s*كل\s*دينار\s*مائة\s*\)"
+    )
+    return re.sub(
+        pattern,
+        "ولا تزيد على (100) مائة دينار كل من ارتكب أيا من المخالفات التالية",
+        text,
+    )
+
+
+def fix_number_spacing(text: str) -> str:
+    text = re.sub(rf"(?<=[{ARABIC}])(?=\d)", " ", text)
+    text = re.sub(rf"(?<=\d)(?=[{ARABIC}])", " ", text)
+    return re.sub(r"(?<=عن)\s*(\d+)\)", r" (\1)", text)
 
 
 def fix_known_words(text: str) -> str:
@@ -147,5 +201,9 @@ def clean_text(text: str, reference: str | None = None) -> str:
     text = fix_negations(text)
     text = fix_known_words(text)
     text = fix_double_alef(text)
+    text = fix_alif_madda_forms(text)
+    text = fix_known_phrases(text)
+    text = fix_number_phrases(text)
     text = fix_article_spacing(text)
+    text = fix_number_spacing(text)
     return normalize_spaces(text)

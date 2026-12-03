@@ -26,7 +26,7 @@ Answer Arabic questions about the Jordanian Traffic Law with grounded answers an
 - Add a space between "المادة" and its number (e.g., "المادة1" -> "المادة 1").
 - Save before/after examples of every fix in docs/phase2_report.md.
 - Add a test proving "لا يجوز" appears and "ال يجوز" does not appear after cleaning.
-- Split by article (مادة) and paragraph, with metadata: `article_number`, `paragraph`, `source`, `page`.
+- Split by article (مادة) and paragraph, with metadata: `article_number`, `paragraph`, `source`, `page`, and `part`; keep each chunk at or below 400 BGE-M3 tokens.
 - **Done when:** `data/processed/chunks.json` exists and all 54 articles are present.
 
 ### Phase 3 - Embeddings and vector DB
